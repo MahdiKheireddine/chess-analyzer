@@ -12,7 +12,13 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 # base.py
 import os
+from datetime import timedelta
+
 from config.env import BASE_DIR, env
+
+# Single source of truth for the public API version. Reused by the
+# health check payload and the OpenAPI schema (SPECTACULAR_SETTINGS).
+API_VERSION = "0.1.0"
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -28,7 +34,7 @@ ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 
 # Application definition
 
-INSTALLED_APPS = [
+DJANGO_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -36,14 +42,31 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sites',
-    'accounts',
+]
 
-    "tailwind",
-    "theme",
+THIRD_PARTY_APPS = [
+    # REST / API plumbing
+    'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
+    'corsheaders',
+    'drf_spectacular',
+    'dj_rest_auth',
 
+    # Auth
     'allauth',
     'allauth.account',
+
+    # Frontend tooling (templates kept but unused in API-first mode)
+    'tailwind',
 ]
+
+LOCAL_APPS = [
+    'accounts',
+    'common',
+    'theme',
+]
+
+INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 SITE_ID = 1
 
@@ -61,6 +84,9 @@ NPM_BIN_PATH = r"C:\Program Files\nodejs\npm.cmd"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # CORS must sit above any middleware that can return a response
+    # (CommonMiddleware, WhiteNoise) so headers are added to every reply.
+    'corsheaders.middleware.CorsMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -190,6 +216,52 @@ SERVER_EMAIL = env('SERVER_EMAIL', default='root@localhost')
 ANYMAIL = {
     'BREVO_API_KEY': env('BREVO_API_KEY', default=''),
 }
+
+# REST framework
+# API-first defaults: JWT auth, authenticated-by-default, drf-spectacular
+# schema generation and page-number pagination.
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 20,
+}
+
+# SimpleJWT
+# Short-lived access tokens with rotating, blacklist-on-rotation refresh
+# tokens. Rotation/blacklisting is backed by the token_blacklist app.
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'UPDATE_LAST_LOGIN': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+# dj-rest-auth
+# Auth endpoints are wired in a later step; configure it up front to use JWT
+# (matching SIMPLE_JWT above) and disable the DRF token model so we don't pull
+# in rest_framework.authtoken or create unused token tables.
+REST_AUTH = {
+    'USE_JWT': True,
+    'TOKEN_MODEL': None,
+}
+
+# drf-spectacular (OpenAPI 3 schema)
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Chess Analyzer API',
+    'DESCRIPTION': 'REST API for the Chess Analyzer platform.',
+    'VERSION': API_VERSION,
+    # The schema endpoint serves the spec; the UI fetches it separately.
+    'SERVE_INCLUDE_SCHEMA': False,
+}
+
 
 if DEBUG:
     INSTALLED_APPS += ["django_browser_reload"]

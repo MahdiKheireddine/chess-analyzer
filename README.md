@@ -1,0 +1,44 @@
+# Chess Analyzer
+
+Backend for **Chess Analyzer**, a production-grade chess analysis platform.
+
+API-first Django service built on a HackSoft-style split-settings layout, with
+Django REST Framework, JWT authentication (SimpleJWT), and an OpenAPI 3 schema
+served via drf-spectacular.
+
+## Stack
+
+- Django 5.2 with split settings (`config/django/{base,local,production,tests}.py`)
+- Django REST Framework + drf-spectacular (OpenAPI 3) + SimpleJWT
+- django-allauth / dj-rest-auth (auth, wired in a later step)
+- django-cors-headers (Vite dev frontend on `http://localhost:5173`)
+- PostgreSQL, WhiteNoise, django-anymail (Brevo)
+- pytest + pytest-django + factory_boy for tests
+- Managed with [uv](https://docs.astral.sh/uv/)
+
+## Quickstart
+
+```bash
+# 1. Install dependencies (creates .venv)
+uv sync
+
+# 2. Create your local env file and fill in the values
+cp .env.example .env
+
+# 3. Apply database migrations
+uv run python manage.py migrate
+
+# 4. Run the development server
+uv run python manage.py runserver
+
+# 5. Run the test suite
+uv run pytest
+```
+
+## API
+
+| Endpoint          | Description                                 |
+| ----------------- | ------------------------------------------- |
+| `/api/v1/health/` | Public health check (`{status, version}`)   |
+| `/api/schema/`    | OpenAPI 3 schema (YAML)                      |
+| `/api/docs/`      | Swagger UI                                   |

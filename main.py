@@ -1,5 +1,5 @@
 def main():
-    print("Hello from django-boilerplate!")
+    print("Hello from chess-analyzer!")
 
 
 if __name__ == "__main__":

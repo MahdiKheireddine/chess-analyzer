@@ -1,18 +1,36 @@
 [project]
-name = "django-boilerplate"
+name = "chess-analyzer"
 version = "0.1.0"
-description = "Add your description here"
+description = "Backend for Chess Analyzer, a production-grade chess analysis platform."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "cookiecutter>=2.6.0",
+    "dj-rest-auth>=7.2.0",
     "django>=5.2.9",
     "django-allauth>=65.18.0",
     "django-anymail[brevo]>=15.0",
     "django-browser-reload>=1.21.0",
+    "django-cors-headers>=4.9.0",
     "django-environ>=0.12.0",
     "django-tailwind>=4.2.0",
+    "djangorestframework>=3.17.1",
+    "djangorestframework-simplejwt>=5.5.1",
+    "drf-spectacular>=0.29.0",
     "honcho>=2.0.0",
     "psycopg2-binary>=2.9.11",
+    "python-chess>=1.999",
     "whitenoise>=6.12.0",
 ]
+
+[dependency-groups]
+dev = [
+    "factory-boy>=3.3.3",
+    "pytest>=9.1.1",
+    "pytest-django>=4.12.0",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.django.tests"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = "--strict-markers"
