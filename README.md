@@ -10,7 +10,8 @@ served via drf-spectacular.
 
 - Django 5.2 with split settings (`config/django/{base,local,production,tests}.py`)
 - Django REST Framework + drf-spectacular (OpenAPI 3) + SimpleJWT
-- django-allauth / dj-rest-auth (auth, wired in a later step)
+- django-allauth with its first-party **headless** REST API (account lifecycle
+  for the SPA, under `/api/auth/`) — no wrapper layer
 - django-cors-headers (Vite dev frontend on `http://localhost:5173`)
 - PostgreSQL, WhiteNoise, django-anymail (Brevo)
 - pytest + pytest-django + factory_boy for tests
@@ -37,8 +38,10 @@ uv run pytest
 
 ## API
 
-| Endpoint          | Description                                 |
-| ----------------- | ------------------------------------------- |
-| `/api/v1/health/` | Public health check (`{status, version}`)   |
-| `/api/schema/`    | OpenAPI 3 schema (YAML)                      |
-| `/api/docs/`      | Swagger UI                                   |
+| Endpoint                  | Description                                       |
+| ------------------------- | ------------------------------------------------- |
+| `/api/v1/health/`         | Public health check (`{status, version}`)         |
+| `/api/auth/app/v1/...`    | allauth headless API — "app" client (SPA)         |
+| `/api/auth/browser/v1/...`| allauth headless API — "browser" client           |
+| `/api/schema/`            | OpenAPI 3 schema (YAML)                            |
+| `/api/docs/`              | Swagger UI                                         |

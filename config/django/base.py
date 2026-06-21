@@ -50,11 +50,11 @@ THIRD_PARTY_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     'drf_spectacular',
-    'dj_rest_auth',
 
-    # Auth
+    # Auth: django-allauth + its first-party headless REST API for the SPA
     'allauth',
     'allauth.account',
+    'allauth.headless',
 
     # Frontend tooling (templates kept but unused in API-first mode)
     'tailwind',
@@ -199,6 +199,22 @@ ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 # change-email form instead of a multi-address management page.
 ACCOUNT_CHANGE_EMAIL = True
 
+# django-allauth headless (first-party REST API consumed by the SPA)
+# API-first: there is no Django-rendered frontend, so allauth runs headless-only.
+# The "app" and "browser" clients are exposed under /api/auth/ (see config.urls).
+HEADLESS_ONLY = True
+
+# Verification / password-reset emails must link to the SPA, not to Django
+# template views. FRONTEND_URL is env-driven so production points at the real
+# origin while local development defaults to the Vite dev server.
+FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:5173')
+HEADLESS_FRONTEND_URLS = {
+    'account_confirm_email': f'{FRONTEND_URL}/auth/verify-email/{{key}}',
+    'account_reset_password': f'{FRONTEND_URL}/auth/password/reset',
+    'account_reset_password_from_key': f'{FRONTEND_URL}/auth/password/reset/{{key}}',
+    'account_signup': f'{FRONTEND_URL}/auth/signup',
+}
+
 # DaisyUI: single source of truth for which themes appear in the theme menu.
 # All built-in theme CSS is compiled (see theme/static_src/src/styles.css);
 # this list just controls what's offered. The first entry is the default.
@@ -242,15 +258,6 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': True,
     'AUTH_HEADER_TYPES': ('Bearer',),
-}
-
-# dj-rest-auth
-# Auth endpoints are wired in a later step; configure it up front to use JWT
-# (matching SIMPLE_JWT above) and disable the DRF token model so we don't pull
-# in rest_framework.authtoken or create unused token tables.
-REST_AUTH = {
-    'USE_JWT': True,
-    'TOKEN_MODEL': None,
 }
 
 # drf-spectacular (OpenAPI 3 schema)

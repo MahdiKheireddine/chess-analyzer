@@ -21,7 +21,13 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # Template-based allauth routes remain mounted but unused by the SPA; the
+    # SPA drives the account lifecycle through the headless API below.
     path('accounts/', include('allauth.urls')),
+
+    # First-party allauth headless REST API (exposes the "app" client for the
+    # SPA and the "browser" client) under /api/auth/<client>/v1/...
+    path('api/auth/', include('allauth.headless.urls')),
 
     # REST API (versioned under the "v1" namespace).
     path('api/v1/', include('common.api.urls')),
