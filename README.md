@@ -38,10 +38,14 @@ uv run pytest
 
 ## API
 
-| Endpoint                  | Description                                       |
-| ------------------------- | ------------------------------------------------- |
-| `/api/v1/health/`         | Public health check (`{status, version}`)         |
-| `/api/auth/app/v1/...`    | allauth headless API — "app" client (SPA)         |
-| `/api/auth/browser/v1/...`| allauth headless API — "browser" client           |
-| `/api/schema/`            | OpenAPI 3 schema (YAML)                            |
-| `/api/docs/`              | Swagger UI                                         |
+| Endpoint                     | Description                                       |
+| ---------------------------- | ------------------------------------------------- |
+| `/api/v1/health/`            | Public health check (`{status, version}`)         |
+| `/api/v1/auth/token/`        | Obtain a JWT access/refresh pair (email + password) |
+| `/api/v1/auth/token/refresh/`| Refresh the access token (rotates refresh)        |
+| `/api/v1/auth/token/logout/` | Blacklist a refresh token (authenticated)         |
+| `/api/v1/me/`                | Current user's profile — `GET` / `PATCH`          |
+| `/api/auth/app/v1/...`       | allauth headless API — "app" client (SPA)         |
+| `/api/auth/browser/v1/...`   | allauth headless API — "browser" client           |
+| `/api/schema/`               | OpenAPI 3 schema (YAML)                            |
+| `/api/docs/`                 | Swagger UI                                         |

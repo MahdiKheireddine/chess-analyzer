@@ -1,5 +1,9 @@
 from .base import *
 
+# A dedicated, sufficiently long signing key keeps JWT tests independent of the
+# developer's .env secret and satisfies HS256's recommended minimum key length.
+SECRET_KEY = "test-secret-key-not-for-production-use-0123456789abcdef"
+
 # Tests must be hermetic: never depend on a developer's local PostgreSQL
 # instance or a real email backend. Override the environment-driven settings
 # from base.py with fast, in-memory equivalents.
