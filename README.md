@@ -45,6 +45,8 @@ uv run pytest
 | `/api/v1/auth/token/refresh/`| Refresh the access token (rotates refresh)        |
 | `/api/v1/auth/token/logout/` | Blacklist a refresh token (authenticated)         |
 | `/api/v1/me/`                | Current user's profile — `GET` / `PATCH`          |
+| `/api/v1/accounts/`          | Linked chess accounts — `GET` (list) / `POST` (link) |
+| `/api/v1/accounts/{id}/`     | Linked account — `GET` / `PATCH` / `DELETE`       |
 | `/api/auth/app/v1/...`       | allauth headless API — "app" client (SPA)         |
 | `/api/auth/browser/v1/...`   | allauth headless API — "browser" client           |
 | `/api/schema/`               | OpenAPI 3 schema (YAML)                            |

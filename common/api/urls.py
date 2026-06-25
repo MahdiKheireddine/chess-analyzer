@@ -13,4 +13,6 @@ urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health"),
     # User accounts: JWT auth (auth/token*) and profile (me/).
     path("", include("accounts.api.urls")),
+    # Games domain: linked chess-platform accounts (accounts/).
+    path("", include("games.api.urls")),
 ]
